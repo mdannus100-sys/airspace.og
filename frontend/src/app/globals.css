@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* airspace.og brand palette */
+@theme {
+  --color-midnight: #101820;
+  --color-deep: #172330;
+  --color-gold: #c5a46d;
+  --color-gold-soft: #d9c195;
+  --color-ivory: #f8f6f1;
+  --color-mist: #a9b0b8;
+  --font-display: var(--font-display);
+  --ease-cinematic: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-display);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The site is a single dark, midnight-navy theme. */
+:root {
+  --background: #101820;
+  --foreground: #f8f6f1;
+  --card: #172330;
+  --card-foreground: #f8f6f1;
+  --popover: #172330;
+  --popover-foreground: #f8f6f1;
+  --primary: #c5a46d;
+  --primary-foreground: #101820;
+  --secondary: #1e2c3b;
+  --secondary-foreground: #f8f6f1;
+  --muted: #1b2735;
+  --muted-foreground: #a9b0b8;
+  --accent: #223245;
+  --accent-foreground: #f8f6f1;
+  --destructive: #e8796e;
+  --border: rgb(169 176 184 / 0.16);
+  --input: rgb(248 246 241 / 0.14);
+  --ring: #c5a46d;
+  --radius: 0.75rem;
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold tracking-[0.28em] text-gold uppercase;
+  }
+  .gold-rule {
+    background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+    height: 1px;
+  }
+  .glass {
+    background: color-mix(in oklab, var(--color-deep) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+  .hero-sky {
+    background:
+      radial-gradient(120% 80% at 70% 20%, rgb(197 164 109 / 0.22), transparent 60%),
+      radial-gradient(90% 70% at 10% 90%, rgb(40 70 110 / 0.45), transparent 70%),
+      linear-gradient(180deg, #0b1219 0%, #101820 55%, #172330 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

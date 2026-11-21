@@ -1,0 +1,22 @@
+# Local PostgreSQL for development and for running the backend tests against the real database.
+#   docker compose -f infra/docker-compose.yml up -d
+# The database port is bound to 127.0.0.1 only — never expose PostgreSQL to the network.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: airspace
+      POSTGRES_USER: airspace_owner
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:-local-owner-password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/roles.sql:/docker-entrypoint-initdb.d/10-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airspace_owner -d airspace"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

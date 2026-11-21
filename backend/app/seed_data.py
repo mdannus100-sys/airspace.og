@@ -1,0 +1,67 @@
+"""Reference data for the fictional airspace.og network. Airports are real; every flight is fictional."""
+
+from __future__ import annotations
+
+# iata, name, city, country, lat, lon, timezone
+AIRPORTS: list[tuple[str, str, str, str, float, float, str]] = [
+    ("LHR", "London Heathrow", "London", "United Kingdom", 51.4700, -0.4543, "Europe/London"),
+    ("MAN", "Manchester Airport", "Manchester", "United Kingdom", 53.3537, -2.2750, "Europe/London"),
+    ("EDI", "Edinburgh Airport", "Edinburgh", "United Kingdom", 55.9500, -3.3725, "Europe/London"),
+    ("CDG", "Paris Charles de Gaulle", "Paris", "France", 49.0097, 2.5479, "Europe/Paris"),
+    ("FRA", "Frankfurt am Main", "Frankfurt", "Germany", 50.0379, 8.5622, "Europe/Berlin"),
+    ("ZRH", "Zurich Airport", "Zurich", "Switzerland", 47.4582, 8.5555, "Europe/Zurich"),
+    ("JFK", "John F. Kennedy International", "New York", "United States", 40.6413, -73.7781, "America/New_York"),
+    ("BOS", "Boston Logan International", "Boston", "United States", 42.3656, -71.0096, "America/New_York"),
+    ("MIA", "Miami International", "Miami", "United States", 25.7959, -80.2870, "America/New_York"),
+    ("LAX", "Los Angeles International", "Los Angeles", "United States", 33.9416, -118.4085, "America/Los_Angeles"),
+    ("SFO", "San Francisco International", "San Francisco", "United States", 37.6213, -122.3790, "America/Los_Angeles"),
+    ("YYZ", "Toronto Pearson International", "Toronto", "Canada", 43.6777, -79.6248, "America/Toronto"),
+    ("GRU", "São Paulo/Guarulhos International", "São Paulo", "Brazil", -23.4356, -46.4731, "America/Sao_Paulo"),
+    ("DXB", "Dubai International", "Dubai", "United Arab Emirates", 25.2532, 55.3657, "Asia/Dubai"),
+    ("DOH", "Hamad International", "Doha", "Qatar", 25.2731, 51.6081, "Asia/Qatar"),
+    ("BOM", "Chhatrapati Shivaji Maharaj International", "Mumbai", "India", 19.0896, 72.8656, "Asia/Kolkata"),
+    ("DEL", "Indira Gandhi International", "Delhi", "India", 28.5562, 77.1000, "Asia/Kolkata"),
+    ("MLE", "Velana International", "Malé", "Maldives", 4.1918, 73.5290, "Indian/Maldives"),
+    ("SIN", "Singapore Changi", "Singapore", "Singapore", 1.3644, 103.9915, "Asia/Singapore"),
+    ("BKK", "Suvarnabhumi Airport", "Bangkok", "Thailand", 13.6900, 100.7501, "Asia/Bangkok"),
+    ("HKG", "Hong Kong International", "Hong Kong", "Hong Kong SAR", 22.3080, 113.9185, "Asia/Hong_Kong"),
+    ("ICN", "Incheon International", "Seoul", "South Korea", 37.4602, 126.4407, "Asia/Seoul"),
+    ("HND", "Tokyo Haneda", "Tokyo", "Japan", 35.5494, 139.7798, "Asia/Tokyo"),
+    ("SYD", "Sydney Kingsford Smith", "Sydney", "Australia", -33.9399, 151.1753, "Australia/Sydney"),
+    ("MEL", "Melbourne Airport", "Melbourne", "Australia", -37.6690, 144.8410, "Australia/Melbourne"),
+    ("JNB", "O. R. Tambo International", "Johannesburg", "South Africa", -26.1367, 28.2411, "Africa/Johannesburg"),
+    ("CPT", "Cape Town International", "Cape Town", "South Africa", -33.9715, 18.6021, "Africa/Johannesburg"),
+]
+
+# origin, destination, aircraft, outbound local departure times, return local departure times, weekdays (0=Mon)
+DAILY = (0, 1, 2, 3, 4, 5, 6)
+ROUTES: list[tuple[str, str, str, tuple[str, ...], tuple[str, ...], tuple[int, ...]]] = [
+    ("LHR", "JFK", "B77W", ("08:20", "18:45"), ("09:10", "21:30"), DAILY),
+    ("LHR", "BOS", "B789", ("11:05",), ("19:40",), DAILY),
+    ("LHR", "MIA", "A359", ("10:15",), ("18:20",), DAILY),
+    ("LHR", "LAX", "B77W", ("11:40",), ("17:55",), DAILY),
+    ("LHR", "SFO", "B789", ("13:10",), ("19:15",), DAILY),
+    ("LHR", "YYZ", "B789", ("12:25",), ("21:05",), DAILY),
+    ("LHR", "GRU", "B77W", ("22:30",), ("16:50",), (0, 2, 4, 6)),
+    ("LHR", "DXB", "A388", ("09:35", "21:15"), ("02:50", "14:30"), DAILY),
+    ("LHR", "DOH", "A359", ("15:45",), ("07:55",), DAILY),
+    ("LHR", "BOM", "B77W", ("20:40",), ("02:15",), DAILY),
+    ("LHR", "DEL", "A359", ("21:20",), ("03:10",), DAILY),
+    ("LHR", "MLE", "B789", ("19:55",), ("10:20",), (1, 3, 5, 6)),
+    ("LHR", "SIN", "A388", ("21:55",), ("23:05",), DAILY),
+    ("LHR", "BKK", "A359", ("21:30",), ("12:45",), DAILY),
+    ("LHR", "HKG", "B77W", ("22:10",), ("23:40",), DAILY),
+    ("LHR", "HND", "B77W", ("19:30",), ("10:55",), DAILY),
+    ("LHR", "ICN", "A359", ("20:15",), ("13:30",), (0, 2, 4, 5)),
+    ("LHR", "JNB", "A388", ("20:25",), ("19:45",), DAILY),
+    ("LHR", "CPT", "B789", ("22:45",), ("20:10",), (0, 3, 5)),
+    ("MAN", "JFK", "B789", ("10:40",), ("20:15",), DAILY),
+    ("EDI", "JFK", "B789", ("09:55",), ("22:20",), (1, 3, 5)),
+    ("CDG", "JFK", "B77W", ("10:25",), ("19:05",), DAILY),
+    ("FRA", "SIN", "A359", ("21:40",), ("23:25",), DAILY),
+    ("ZRH", "JFK", "A359", ("12:55",), ("22:45",), (0, 2, 4, 6)),
+    ("DXB", "SYD", "A388", ("10:05",), ("21:50",), DAILY),
+    ("SIN", "SYD", "A359", ("08:45",), ("15:10",), DAILY),
+    ("SIN", "MEL", "B789", ("20:35",), ("11:15",), DAILY),
+    ("HKG", "SFO", "B77W", ("13:25",), ("01:15",), DAILY),
+]
