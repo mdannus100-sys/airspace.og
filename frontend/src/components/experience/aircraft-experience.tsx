@@ -268,8 +268,10 @@ export function AircraftExperience({ aircraft, seats, mode, selectableCabin, ass
             ) : null}
           </div>
 
+          {/* Bottom stack: column-reverse keeps the transition controls above the (possibly wrapping) nav chips. */}
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col-reverse items-start gap-2">
           {/* guided navigation */}
-          <nav aria-label="Explore the aircraft" className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-2">
+          <nav aria-label="Explore the aircraft" className="pointer-events-auto flex flex-wrap gap-2">
             <NavChip active={st.mode === "exterior"} onClick={exploreAircraft}>
               <Plane className="size-3.5" aria-hidden /> Explore aircraft
             </NavChip>
@@ -282,7 +284,7 @@ export function AircraftExperience({ aircraft, seats, mode, selectableCabin, ass
 
           {/* transition controls for longer, cinematic moves */}
           {st.transition.active && st.transition.long ? (
-            <div className="glass absolute bottom-16 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 p-1" role="group" aria-label="Camera transition">
+            <div className="glass pointer-events-auto flex items-center gap-1 self-center rounded-full border border-white/10 p-1" role="group" aria-label="Camera transition">
               <IconToggle label="Reverse" onClick={() => st.controller?.reverse()}>
                 <Rewind />
               </IconToggle>
@@ -303,6 +305,7 @@ export function AircraftExperience({ aircraft, seats, mode, selectableCabin, ass
               </div>
             </div>
           ) : null}
+          </div>
         </div>
         <p className="sr-only" aria-live="polite">
           {announce}
