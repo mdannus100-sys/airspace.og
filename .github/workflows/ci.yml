@@ -76,9 +76,7 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - name: Start API
-        working-directory: backend
-        run: nohup python -m uvicorn app.main:create_app --factory --port 8000 > api.log 2>&1 &
+      # playwright.config.ts starts the API and the Next.js dev server and waits for both.
       - run: npx playwright test
         working-directory: frontend
       - uses: actions/upload-artifact@v4
