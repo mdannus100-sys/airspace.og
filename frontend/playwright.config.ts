@@ -6,6 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
  * site instead (no local servers are started).
  */
 const remote = process.env.E2E_BASE_URL;
+// Local Windows checkouts use the backend virtualenv; CI (Linux) uses the job's Python.
+const python = process.platform === "win32" ? "..\\backend\\.venv\\Scripts\\python.exe" : "python";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -26,7 +28,7 @@ export default defineConfig({
   ],
   webServer: remote ? undefined : [
     {
-      command: "..\\backend\\.venv\\Scripts\\python.exe -m uvicorn app.main:create_app --factory --app-dir ../backend --port 8000",
+      command: `${python} -m uvicorn app.main:create_app --factory --app-dir ../backend --port 8000`,
       url: "http://127.0.0.1:8000/api/health",
       reuseExistingServer: true,
       timeout: 120_000,
