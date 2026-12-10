@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-Browser ──HTTPS──▶ Next.js (Vercel) ──/api/* rewrite──▶ FastAPI ──TLS──▶ PostgreSQL
+Browser ──HTTPS──▶ Next.js ──/api/* rewrite + proxy secret──▶ FastAPI ──TLS──▶ PostgreSQL
    │  nonce CSP, same-origin only           │ sessions, CSRF, rate limits    │ partial unique index,
    │  HttpOnly session cookie (first-party)  │ pricing, holds, audit          │ row locks, two DB roles
 ```
@@ -9,6 +9,9 @@ Browser ──HTTPS──▶ Next.js (Vercel) ──/api/* rewrite──▶ Fast
 * **One origin for the browser.** Next.js rewrites `/api/*` to FastAPI, so the session cookie is
   first-party (`SameSite=Lax`, `HttpOnly`, `Secure`, `__Host-` prefix in production) and CORS
   credentials are never needed. CORS is still configured with an explicit allow-list.
+* **API reachable only through the website.** In production the Next.js proxy adds a shared secret
+  (`API_PROXY_SECRET` = `ASO_PROXY_SECRET`) and the client IP to every `/api/*` request; the API
+  answers 404 to anything without the secret (except `/api/health`) and rate-limits on that IP.
 * **Layout data drives everything.** `backend/app/aircraft.py` defines each aircraft's decks, cabin
   sections (rows, seat groups, pitch, seat width, product) and doors. The API computes seat
   coordinates and window/middle/aisle classification once; the frontend builds the 3D cabin, the 2D

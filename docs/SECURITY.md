@@ -35,11 +35,15 @@ medium/high findings; `npm audit --omit=dev` — 0 vulnerabilities (the shadcn C
 * **PostgreSQL suite not run locally** in this environment (no PostgreSQL/Docker available); it runs
   in CI via `ASO_TEST_DATABASE_URL`. Treat the concurrency guarantees as verified on SQLite only until
   CI has passed on PostgreSQL.
-* **Rate limiter is in-process.** Multiple API instances need a shared store (Redis) and
-  `ASO_TRUST_FORWARDED_FOR=true` only when the API is reachable exclusively through the trusted proxy.
+* **Rate limiter is in-process.** Multiple API instances need a shared store (Redis). Behind the
+  Render blueprint the client IP is the right-most `X-Forwarded-For` hop seen by the website,
+  forwarded with the proxy secret; it depends on the platform load balancer appending that hop.
+* **Single database role on Render.** The free plan provides one database user, so migrations and
+  the app share credentials there; `infra/postgres/roles.sql` shows the intended two-role split.
 * **Registration reveals whether an e-mail is registered** (409), mitigated by rate limiting; a
   verify-by-e-mail flow would remove this.
-* **No e-mail provider**: password reset only works in development (link in logs) or tests.
+* **No e-mail provider**: password reset only works in development (link in logs) or tests; on the
+  live demo the request is accepted but no e-mail is sent.
 * **No MFA**, no breached-password (HIBP) check, no account lockout notifications.
 * **Retention purging** (expired sessions/tokens/old bookings) is documented, not automated.
 * **No admin interface** exists (deny-by-default; `role` column reserved). Operational tasks are CLI-only.

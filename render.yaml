@@ -1,0 +1,64 @@
+# Render Blueprint: website (Next.js), API (FastAPI, Docker) and PostgreSQL on Render's free plan.
+# Deploy: Render dashboard → New → Blueprint → pick this repository.
+#
+# Public URLs assume the service names below are free on onrender.com. If Render gives a service a
+# different URL, update BACKEND_URL (website) and ASO_TRUSTED_ORIGINS (API) to match.
+# Free-plan caveats: services sleep after 15 idle minutes (first request takes ~1 minute) and the
+# free database expires 30 days after creation.
+
+databases:
+  - name: airspace-og-db
+    plan: free
+    region: frankfurt
+    databaseName: airspace
+    user: airspace
+    ipAllowList: [] # no public access; only Render services in the same region can connect
+
+services:
+  - type: web
+    name: airspace-og-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    buildFilter:
+      paths: ["backend/**"]
+    envVars:
+      - key: ASO_ENVIRONMENT
+        value: production
+      - key: ASO_DATABASE_URL # internal URL; the app adds sslmode=require
+        fromDatabase:
+          name: airspace-og-db
+          property: connectionString
+      - key: ASO_SECRET_KEY
+        generateValue: true
+      - key: ASO_PROXY_SECRET # the API only answers requests forwarded by the website
+        generateValue: true
+      - key: ASO_TRUSTED_ORIGINS
+        value: '["https://airspace-og.onrender.com"]'
+
+  - type: web
+    name: airspace-og
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /privacy
+    buildFilter:
+      paths: ["frontend/**"]
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: BACKEND_URL
+        value: https://airspace-og-api.onrender.com
+      - key: API_PROXY_SECRET
+        fromService:
+          type: web
+          name: airspace-og-api
+          envVarKey: ASO_PROXY_SECRET

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import uuid
 
@@ -47,6 +48,37 @@ class SecurityHeadersMiddleware:
             await send(message)
 
         await self.app(scope, receive, send_wrapper)
+
+
+class ProxyAuthMiddleware:
+    """Reject /api requests that did not come through the trusted frontend proxy."""
+
+    def __init__(self, app: ASGIApp, *, secret: str, exempt_paths: tuple[str, ...] = ()) -> None:
+        self.app = app
+        self.secret = secret.encode()
+        self.exempt_paths = exempt_paths
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or scope["path"] in self.exempt_paths:
+            await self.app(scope, receive, send)
+            return
+        supplied = b""
+        for key, value in scope.get("headers", []):
+            if key == b"x-aso-proxy-secret":
+                supplied = value
+                break
+        if not hmac.compare_digest(supplied, self.secret):
+            body = json.dumps({"detail": "Not found."}).encode()
+            await send(
+                {
+                    "type": "http.response.start",
+                    "status": 404,
+                    "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+                }
+            )
+            await send({"type": "http.response.body", "body": body})
+            return
+        await self.app(scope, receive, send)
 
 
 class _BodyTooLarge(Exception):

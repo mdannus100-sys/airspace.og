@@ -31,5 +31,6 @@
 ## Platform
 * Local development uses SQLite (no PostgreSQL available in the build environment). The backend
   suite passes on SQLite; the PostgreSQL run is configured in CI but was not executed here.
-* Deployment configuration is provided (Dockerfile, CI, env examples) but nothing has been deployed.
+* Deployment uses the Render free plan (`render.yaml`): services sleep after 15 idle minutes (the
+  first visit then takes about a minute) and the free database expires 30 days after creation.
 * See `docs/SECURITY.md` → *Known gaps* for security items outstanding before any real-data use.

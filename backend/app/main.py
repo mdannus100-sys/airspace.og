@@ -16,7 +16,7 @@ from .db import init_engine, session_factory
 from .deps import enforce_csrf
 from .routers import account, auth, bookings, catalog
 from .security import passwords
-from .security.middleware import BodySizeLimitMiddleware, SecurityHeadersMiddleware
+from .security.middleware import BodySizeLimitMiddleware, ProxyAuthMiddleware, SecurityHeadersMiddleware
 from .security.ratelimit import RateLimiter
 
 log = logging.getLogger("airspace")
@@ -91,6 +91,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         max_age=600,
     )
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes)
+    if settings.proxy_secret:
+        app.add_middleware(ProxyAuthMiddleware, secret=settings.proxy_secret, exempt_paths=("/api/health",))
     app.add_middleware(SecurityHeadersMiddleware, hsts=is_prod, docs_paths=("/api/docs",))
 
     @app.exception_handler(RequestValidationError)

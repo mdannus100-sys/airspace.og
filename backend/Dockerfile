@@ -9,11 +9,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY alembic.ini .
 COPY alembic ./alembic
 COPY app ./app
+COPY start.sh .
+RUN sed -i 's/\r$//' start.sh && chmod 0555 start.sh
 
 RUN useradd --system --uid 10001 --home-dir /app airspace && chown -R airspace /app
 USER airspace
 
 EXPOSE 8000
-# Migrations run as a separate release step with ASO_MIGRATION_DATABASE_URL:
-#   docker run --rm -e ASO_... image python -m alembic upgrade head
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--no-server-header"]
+# start.sh migrates, seeds (only if empty) and serves on $PORT. Where a release step exists, run
+# `python -m alembic upgrade head` there with ASO_MIGRATION_DATABASE_URL and override CMD with uvicorn.
+CMD ["./start.sh"]

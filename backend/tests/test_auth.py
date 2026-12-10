@@ -60,7 +60,8 @@ def test_production_cookies_are_host_prefixed_and_secure():
     "overrides",
     [
         {"secret_key": "dev-only-insecure-secret-key-change-me-0123456789"},
-        {"database_url": "postgresql+psycopg://app@db/airspace"},
+        {"database_url": "postgresql+psycopg://app@db/airspace?sslmode=disable"},
+        {"secret_key": "too-short-0123456789abcdef0123456789"},
         {"database_url": "sqlite:///prod.db"},
         {"trusted_origins": ["http://airspace.example"]},
     ],

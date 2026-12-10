@@ -44,6 +44,17 @@ ASO_DATABASE_URL=postgresql+psycopg://airspace_app:local-app-password@localhost/
   python -m uvicorn app.main:create_app --factory
 ```
 
+## Deploying (Render)
+
+`render.yaml` is a Render Blueprint for the website, the API (Docker) and PostgreSQL, all on the free
+plan. In the Render dashboard choose **New → Blueprint**, connect this GitHub repository and apply.
+The API container runs migrations, seeds the fictional schedule if the database is empty and
+serves on `$PORT` (`backend/start.sh`). Render generates `ASO_SECRET_KEY` and the shared
+`ASO_PROXY_SECRET`/`API_PROXY_SECRET`, so the API only answers requests forwarded by the website.
+If Render assigns different `onrender.com` URLs than the blueprint expects, update `BACKEND_URL`
+(website) and `ASO_TRUSTED_ORIGINS` (API). Free services sleep after 15 idle minutes and the free
+database expires after 30 days.
+
 ## Tests
 
 ```bash

@@ -52,6 +52,11 @@ ContextDep = Annotated[RequestContext, Depends(get_context)]
 
 
 def client_ip(request: Request, settings: Settings) -> str:
+    if settings.proxy_secret:
+        # ProxyAuthMiddleware has already verified that this request came through our proxy.
+        reported = request.headers.get("x-aso-client-ip")
+        if reported:
+            return reported.strip()[:64]
     if settings.trust_forwarded_for:
         forwarded = request.headers.get("x-forwarded-for")
         if forwarded:

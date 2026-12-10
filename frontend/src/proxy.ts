@@ -8,6 +8,8 @@ import { NextResponse, type NextRequest } from "next/server";
  * - Everything (API, 3D assets, fonts) is same-origin; no third-party hosts are allowed.
  */
 export function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/api/")) return proxyApi(request);
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
 
@@ -36,8 +38,36 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+/**
+ * /api/* is rewritten to FastAPI (next.config.ts). When API_PROXY_SECRET is set (production), the
+ * API only accepts requests carrying it, and trusts the client IP reported here for rate limiting.
+ * Any client-supplied copies of these headers are always replaced.
+ */
+function proxyApi(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete("x-aso-proxy-secret");
+  requestHeaders.delete("x-aso-client-ip");
+  const secret = process.env.API_PROXY_SECRET;
+  if (secret) {
+    requestHeaders.set("x-aso-proxy-secret", secret);
+    const ip = clientIp(request.headers);
+    if (ip) requestHeaders.set("x-aso-client-ip", ip);
+  }
+  return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
+/**
+ * The right-most X-Forwarded-For hop is the address the hosting load balancer saw; anything to its
+ * left was supplied by the client and cannot be trusted.
+ */
+function clientIp(headers: Headers): string | undefined {
+  const hops = headers.get("x-forwarded-for")?.split(",").map((h) => h.trim()).filter(Boolean);
+  return (hops?.at(-1) ?? headers.get("x-real-ip") ?? undefined)?.slice(0, 64);
+}
+
 export const config = {
   matcher: [
+    "/api/:path*",
     {
       source: "/((?!api|_next/static|_next/image|favicon.ico|models|textures).*)",
       missing: [
