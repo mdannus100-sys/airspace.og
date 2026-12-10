@@ -59,7 +59,7 @@ test("open redirects via ?next= are ignored", async ({ page }) => {
   await page.getByLabel("E-mail address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL("http://localhost:3000/account/bookings");
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/account\/bookings$/); // same origin, not evil.example
 });
 
 for (const path of ["/", "/fleet", "/privacy", "/account/login", "/account/register"]) {

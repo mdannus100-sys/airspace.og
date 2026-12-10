@@ -46,6 +46,9 @@ ASO_DATABASE_URL=postgresql+psycopg://airspace_app:local-app-password@localhost/
 
 ## Deploying (Render)
 
+**Live demo:** https://airspace-og.onrender.com (free plan: the first visit after 15 idle minutes
+takes about a minute while the services wake up).
+
 `render.yaml` is a Render Blueprint for the website, the API (Docker) and PostgreSQL, all on the free
 plan. In the Render dashboard choose **New → Blueprint**, connect this GitHub repository and apply.
 The API container runs migrations, seeds the fictional schedule if the database is empty and
@@ -54,6 +57,11 @@ serves on `$PORT` (`backend/start.sh`). Render generates `ASO_SECRET_KEY` and th
 If Render assigns different `onrender.com` URLs than the blueprint expects, update `BACKEND_URL`
 (website) and `ASO_TRUSTED_ORIGINS` (API). Free services sleep after 15 idle minutes and the free
 database expires after 30 days.
+
+The live blueprint was created from the public repository URL, so pushes do not deploy on their own:
+use **Manual sync** on the blueprint (or give Render's GitHub app access to the repository to turn on
+auto-deploy). To run the browser tests against a deployed site:
+`E2E_BASE_URL=https://airspace-og.onrender.com npx playwright test`.
 
 ## Tests
 
